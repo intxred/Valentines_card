@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine's Letter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            overflow: hidden;
+            background: linear-gradient(135deg, #721c1c 0%, #4a0000 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .page {
+            position: absolute;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.8s ease;
+        }
+
+        .page.active {
+            opacity: 1;
+            z-index: 10;
+        }
+
+        /* PAGE 1 - LETTER */
+        .letter-container {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+            max-width: 1200px;
+            padding: 40px;
+        }
+
+        .page-title {
+            position: absolute;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-style: italic;
+            font-size: 3.5em;
+            text-align: center;
+            font-family: 'Brush Script MT', cursive;
+        }
+
+        .instruction {
+            position: absolute;
+            top: 140px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #ffcccc;
+            font-size: 1.2em;
+            letter-spacing: 2px;
+        }
+
+        .photo-strip {
+            width: 150px;
+            height: 500px;
+            background: #1a1a1a;
+            border: 8px solid #333;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .photo-box {
+            flex: 1;
+            background: #444;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #888;
+            font-size: 0.8em;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .photo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .letter-paper {
+            position: relative;
+            background: #f5f5dc;
+            padding: 50px 60px;
+            width: 550px;
+            min-height: 450px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .envelope-back {
+            position: absolute;
+            top: -40px;
+            left: -30px;
+            width: 300px;
+            height: 200px;
+            background: #d4a574;
+            clip-path: polygon(0 0, 100% 0, 50% 70%);
+            z-index: -1;
+        }
+
+        .orchid {
+            position: absolute;
+            top: -60px;
+            left: 20px;
+            width: 120px;
+            height: 120px;
+            z-index: 10;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><ellipse cx="50" cy="30" rx="15" ry="25" fill="%23f5c1d6" opacity="0.8"/><ellipse cx="50" cy="30" rx="12" ry="20" fill="%23fad7e5"/><ellipse cx="35" cy="45" rx="12" ry="20" fill="%23f5c1d6" opacity="0.8" transform="rotate(-45 35 45)"/><ellipse cx="65" cy="45" rx="12" ry="20" fill="%23f5c1d6" opacity="0.8" transform="rotate(45 65 45)"/><ellipse cx="40" cy="65" rx="10" ry="18" fill="%23f5c1d6" opacity="0.8" transform="rotate(-25 40 65)"/><ellipse cx="60" cy="65" rx="10" ry="18" fill="%23f5c1d6" opacity="0.8" transform="rotate(25 60 65)"/><circle cx="50" cy="50" r="8" fill="%23fff"/><circle cx="50" cy="50" r="6" fill="%23e91e63"/><circle cx="48" cy="48" r="2" fill="%23c2185b"/><circle cx="52" cy="48" r="2" fill="%23c2185b"/><circle cx="50" cy="52" r="2" fill="%23c2185b"/></svg>') center/contain no-repeat;
+        }
+
+        .stars {
+            position: absolute;
+            top: 30px;
+            right: 40px;
+            font-size: 1.5em;
+            color: #d4af37;
+            display: flex;
+            flex-direction: column;
+            gap: -5px;
+        }
+
+        .stars span {
+            line-height: 0.8;
+        }
+
+        .letter-text {
+            color: #a94442;
+            font-size: 1.35em;
+            line-height: 1.6;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .letter-text strong {
+            font-size: 1.1em;
+        }
+
+        .signature {
+            text-align: center;
+            color: #a94442;
+            font-style: italic;
+            font-size: 1.3em;
+            margin-top: 30px;
+        }
+
+        .ribbon {
+            position: absolute;
+            bottom: 30px;
+            right: 40px;
+            width: 90px;
+            height: 60px;
+        }
+
+        .ribbon-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .vinyl-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            transition: transform 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .vinyl-container:hover {
+            transform: scale(1.05);
+        }
+
+        .vinyl {
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, #1a1a1a 0%, #000 60%);
+            border-radius: 50%;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            transition: transform 0.3s ease;
+        }
+
+        /* Vinyl grooves */
+        .vinyl-grooves {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: repeating-radial-gradient(
+                circle at center,
+                transparent 0px,
+                transparent 2px,
+                rgba(255,255,255,0.03) 2px,
+                rgba(255,255,255,0.03) 3px
+            );
+        }
+
+        .vinyl::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.3);
+            z-index: 2;
+        }
+
+        .vinyl::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 20px;
+            background: #1a1a1a;
+            border-radius: 50%;
+            z-index: 3;
+        }
+
+        /* Center image on vinyl */
+        .vinyl-center-img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            z-index: 4;
+        }
+
+        .vinyl.playing {
+            animation: spin 3s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .vinyl-label {
+            color: #ffcccc;
+            font-size: 1em;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        /* PAGE 2 - ENVELOPE */
+        .envelope-container {
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .envelope {
+            width: 650px;
+            height: 380px;
+            background: linear-gradient(135deg, #d9b38c 0%, #c9a677 50%, #b8935f 100%);
+            position: relative;
+            box-shadow: 
+                0 20px 60px rgba(0,0,0,0.6),
+                0 10px 30px rgba(0,0,0,0.4),
+                inset 0 1px 0 rgba(255,255,255,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .envelope:hover {
+            transform: scale(1.03);
+            box-shadow: 
+                0 25px 70px rgba(0,0,0,0.7),
+                0 15px 40px rgba(0,0,0,0.5),
+                inset 0 1px 0 rgba(255,255,255,0.3);
+        }
+
+        /* Top flap */
+        .envelope::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 50%;
+            background: linear-gradient(180deg, #c9a677 0%, #b8935f 100%);
+            clip-path: polygon(0 0, 50% 100%, 100% 0);
+            box-shadow: 
+                0 3px 10px rgba(0,0,0,0.3),
+                inset 0 -2px 5px rgba(0,0,0,0.2);
+        }
+
+        /* Bottom part with fold lines */
+        .envelope::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            top: 50%;
+            background: linear-gradient(135deg, #d9b38c 0%, #c9a677 100%);
+            clip-path: polygon(0 100%, 0 0, 50% 50%, 100% 0, 100% 100%);
+            box-shadow: 
+                inset 0 2px 8px rgba(0,0,0,0.15),
+                inset -2px 0 5px rgba(0,0,0,0.1),
+                inset 2px 0 5px rgba(0,0,0,0.1);
+        }
+
+        /* Add paper texture */
+        .envelope-texture {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                repeating-linear-gradient(
+                    0deg,
+                    rgba(0,0,0,0.03) 0px,
+                    transparent 1px,
+                    transparent 2px,
+                    rgba(0,0,0,0.03) 3px
+                );
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .wax-seal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 110px;
+            height: 110px;
+            background: radial-gradient(circle at 30% 30%, #a52a2a 0%, #8B0000 50%, #6b0000 100%);
+            border-radius: 50%;
+            box-shadow: 
+                0 8px 25px rgba(139, 0, 0, 0.6),
+                0 4px 15px rgba(0,0,0,0.5),
+                inset 0 -3px 10px rgba(0,0,0,0.4),
+                inset 0 3px 8px rgba(255,255,255,0.1);
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5em;
+            color: #5a0000;
+            text-shadow: 
+                1px 1px 2px rgba(0,0,0,0.5),
+                -1px -1px 1px rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+            border: 3px solid #6b0000;
+        }
+
+        .wax-seal:hover {
+            transform: translate(-50%, -50%) scale(1.1);
+            box-shadow: 
+                0 12px 35px rgba(139, 0, 0, 0.8),
+                0 6px 20px rgba(0,0,0,0.6),
+                inset 0 -3px 10px rgba(0,0,0,0.4),
+                inset 0 3px 8px rgba(255,255,255,0.15);
+        }
+
+        .wax-seal::before {
+            content: '♥';
+            filter: drop-shadow(0 2px 3px rgba(0,0,0,0.3));
+        }
+
+        /* Add wax drip effect */
+        .wax-seal::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 12px;
+            background: linear-gradient(180deg, #8B0000 0%, transparent 100%);
+            border-radius: 50%;
+            opacity: 0.6;
+        }
+
+        .envelope-instruction {
+            margin-top: 30px;
+            color: #ffcccc;
+            font-size: 1.2em;
+            letter-spacing: 2px;
+        }
+
+        /* PAGE 3 - VALENTINE QUESTION */
+        .valentine-popup {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            padding: 80px;
+            border-radius: 20px;
+            text-align: center;
+            transform: translateY(50px);
+            transition: transform 0.8s ease, opacity 0.8s ease;
+        }
+
+        .page.active .valentine-popup {
+            transform: translateY(0);
+        }
+
+        .valentine-card {
+            background: #f5f5dc;
+            padding: 60px 80px;
+            border-radius: 300px 300px 300px 300px / 200px 200px 200px 200px;
+            border: 12px solid #c0c0c0;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+            position: relative;
+        }
+
+        .valentine-question {
+            font-size: 3em;
+            color: #a94442;
+            font-style: italic;
+            font-family: 'Brush Script MT', cursive;
+            margin-bottom: 40px;
+            line-height: 1.2;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .arrow {
+            font-size: 3em;
+            color: #a94442;
+            font-weight: bold;
+        }
+
+        .slider-button {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #e0e0e0, #ffffff);
+            border: 4px solid #999;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .slider-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+        }
+
+        .slider-button:active {
+            transform: scale(0.95);
+        }
+
+        .answer-text {
+            color: #a94442;
+            font-size: 1.4em;
+            font-style: italic;
+            margin-top: 10px;
+        }
+
+        /* Background hearts */
+        .heart-bg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            overflow: hidden;
+            z-index: -1;
+            opacity: 0.3;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 3em;
+            color: #ff69b4;
+            animation: float 6s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(10deg); }
+        }
+
+        .heart:nth-child(1) { top: 10%; left: 15%; animation-delay: 0s; }
+        .heart:nth-child(2) { top: 60%; left: 10%; animation-delay: 1s; }
+        .heart:nth-child(3) { top: 30%; right: 20%; animation-delay: 2s; }
+        .heart:nth-child(4) { bottom: 20%; right: 15%; animation-delay: 3s; }
+        .heart:nth-child(5) { top: 70%; right: 30%; animation-delay: 1.5s; }
+
+        /* MOBILE RESPONSIVE */
+        @media (max-width: 1024px) {
+            .letter-container {
+                flex-direction: column;
+                gap: 20px;
+                padding: 20px;
+            }
+
+            .photo-strip {
+                width: 100%;
+                max-width: 400px;
+                height: auto;
+                flex-direction: row;
+                padding: 10px;
+            }
+
+            .photo-box {
+                width: 25%;
+                height: 100px;
+            }
+
+            .letter-paper {
+                width: 90%;
+                max-width: 500px;
+                padding: 40px 30px;
+                min-height: auto;
+            }
+
+            .page-title {
+                font-size: 2.5em;
+                top: 30px;
+            }
+
+            .instruction {
+                font-size: 1em;
+                top: 100px;
+            }
+
+            .vinyl-container {
+                margin-top: 20px;
+            }
+
+            .vinyl {
+                width: 150px;
+                height: 150px;
+            }
+
+            .vinyl::before {
+                width: 60px;
+                height: 60px;
+            }
+
+            .vinyl::after {
+                width: 15px;
+                height: 15px;
+            }
+
+            .vinyl-center-img {
+                width: 45px;
+                height: 45px;
+            }
+
+            .envelope {
+                width: 90%;
+                max-width: 500px;
+                height: 300px;
+            }
+
+            .wax-seal {
+                width: 90px;
+                height: 90px;
+                font-size: 2em;
+            }
+
+            .valentine-popup {
+                padding: 40px 20px;
+            }
+
+            .valentine-card {
+                padding: 40px 30px;
+            }
+
+            .valentine-question {
+                font-size: 2em;
+            }
+
+            .slider-button {
+                width: 80px;
+                height: 80px;
+            }
+
+            .arrow {
+                font-size: 2em;
+            }
+
+            .answer-text {
+                font-size: 1.2em;
+            }
+
+            .letter-text {
+                font-size: 1.1em;
+            }
+
+            .signature {
+                font-size: 1.1em;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .page-title {
+                font-size: 1.8em;
+                top: 20px;
+            }
+
+            .instruction {
+                font-size: 0.9em;
+                top: 80px;
+            }
+
+            .photo-strip {
+                height: 80px;
+            }
+
+            .photo-box {
+                height: 60px;
+            }
+
+            .letter-paper {
+                padding: 30px 20px;
+            }
+
+            .letter-text {
+                font-size: 1em;
+            }
+
+            .signature {
+                font-size: 1em;
+            }
+
+            .vinyl {
+                width: 120px;
+                height: 120px;
+            }
+
+            .vinyl::before {
+                width: 50px;
+                height: 50px;
+            }
+
+            .vinyl::after {
+                width: 12px;
+                height: 12px;
+            }
+
+            .vinyl-center-img {
+                width: 35px;
+                height: 35px;
+            }
+
+            .envelope {
+                height: 250px;
+            }
+
+            .wax-seal {
+                width: 70px;
+                height: 70px;
+                font-size: 1.5em;
+            }
+
+            .valentine-popup {
+                padding: 30px 15px;
+            }
+
+            .valentine-card {
+                padding: 30px 20px;
+            }
+
+            .valentine-question {
+                font-size: 1.5em;
+                margin-bottom: 30px;
+            }
+
+            .slider-container {
+                gap: 15px;
+                margin-bottom: 20px;
+            }
+
+            .slider-button {
+                width: 60px;
+                height: 60px;
+            }
+
+            .arrow {
+                font-size: 1.5em;
+            }
+
+            .answer-text {
+                font-size: 1em;
+            }
+
+            .orchid {
+                font-size: 0.8em;
+                width: 80px;
+                height: 80px;
+            }
+
+            .stars {
+                font-size: 1.2em;
+            }
+
+            .ribbon {
+                font-size: 0.8em;
+                width: 60px;
+                height: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PAGE 1: LETTER -->
+    <div class="page" id="page1">
+        <h1 class="page-title">here's a letter from me to you <3</h1>
+        
+        
+        <div class="letter-container">
+            <!-- Photo Strip -->
+            <div class="photo-strip">
+                <div class="photo-box">
+                    <img src="" alt="Photo 1">
+                </div>
+                <div class="photo-box">
+                    <img src="" alt="Photo 2">
+                </div>
+                <div class="photo-box">
+                    <img src="" alt="Photo 3">
+                </div>
+                <div class="photo-box">
+                    <img src="" alt="Photo 4">
+                </div>
+            </div>
+
+            <!-- Letter -->
+            <div class="letter-paper" onclick="goToPage(2)">
+                <div class="envelope-back"></div>
+                <div class="orchid"></div>
+                <div class="stars">
+                    <span>★</span>
+                    <span>★★</span>
+                    <span>★★</span>
+                </div>
+                
+                <div class="letter-text">
+                    <strong>Dear [NAME],</strong><br><br>
+                    <span>
+                        Text here!
+                </div>
+                
+                <div class="signature">
+                    <span>xoxo,</span><br>
+                    <span>[Batman]</span>
+                </div>
+                
+                <div class="ribbon">
+                    <svg class="ribbon-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Ribbon pattern -->
+                        <defs>
+                            <pattern id="gingham" x="0" y="0" width="8" height="8" patternUnits="userSpaceOnUse">
+                                <rect width="4" height="4" fill="#dc143c"/>
+                                <rect x="4" y="0" width="4" height="4" fill="#fff"/>
+                                <rect x="0" y="4" width="4" height="4" fill="#fff"/>
+                                <rect x="4" y="4" width="4" height="4" fill="#dc143c"/>
+                            </pattern>
+                        </defs>
+                        <!-- Left ribbon -->
+                        <path d="M 30 50 Q 20 30 15 50 L 20 80 L 30 75 Z" fill="url(#gingham)" stroke="#a00" stroke-width="0.5"/>
+                        <!-- Right ribbon -->
+                        <path d="M 70 50 Q 80 30 85 50 L 80 80 L 70 75 Z" fill="url(#gingham)" stroke="#a00" stroke-width="0.5"/>
+                        <!-- Center knot -->
+                        <ellipse cx="50" cy="50" rx="20" ry="15" fill="url(#gingham)" stroke="#a00" stroke-width="0.5"/>
+                        <!-- Center highlight -->
+                        <ellipse cx="50" cy="50" rx="10" ry="8" fill="#fff" opacity="0.3"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Vinyl Record -->
+            <div class="vinyl-container" onclick="event.stopPropagation(); toggleMusic()">
+                <div class="vinyl" id="vinyl">
+                    <div class="vinyl-grooves"></div>
+                    <!-- Replace this src with your own image or remove if you don't want a center image -->
+                    <img class="vinyl-center-img" src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%23ff69b4'/><text x='50' y='55' text-anchor='middle' fill='white' font-size='30' font-family='Arial'>♥</text></svg>" alt="vinyl center">
+                </div>
+                <div class="vinyl-label">songs that<br>reminds me of us!</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 2: ENVELOPE -->
+    <div class="page active" id="page2">
+        <h1 class="page-title">You got a mail!</h1>
+        
+        <div class="envelope-container" onclick="goToPage(3)">
+            <div class="envelope">
+                <div class="envelope-texture"></div>
+                <div class="wax-seal"></div>
+            </div>
+            <p class="envelope-instruction">click on the wax seal to open!</p>
+        </div>
+    </div>
+
+    <!-- PAGE 3: VALENTINE QUESTION -->
+    <div class="page" id="page3">
+        <div class="heart-bg">
+            <div class="heart">💕</div>
+            <div class="heart">💕</div>
+            <div class="heart">💕</div>
+            <div class="heart">💕</div>
+            <div class="heart">💕</div>
+        </div>
+
+        <div class="valentine-popup">
+            <div class="valentine-card" onclick="event.stopPropagation()">
+                <div class="valentine-question">
+                    Will You Be<br>My Valentine?
+                </div>
+                
+                <div class="slider-container">
+                    <div class="arrow">→</div>
+                    <div class="slider-button" onclick="celebrate(); goToPage(1); event.stopPropagation();"></div>
+                    <div class="arrow">←</div>
+                </div>
+                
+                <div class="answer-text">
+                    the only<br>answer is yess!
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <audio id="audioPlayer" loop>
+        <source src="" type="audio/mp4"> 
+    </audio>
+
+    <script>
+        let currentPage = 2;
+        let isPlaying = false;
+
+        function goToPage(pageNum) {
+            // Fade out current page
+            document.getElementById(`page${currentPage}`).classList.remove('active');
+            
+            // Fade in new page with delay
+            setTimeout(() => {
+                document.getElementById(`page${pageNum}`).classList.add('active');
+                currentPage = pageNum;
+            }, 300);
+        }
+
+        function toggleMusic() {
+            const vinyl = document.getElementById('vinyl');
+            const audioPlayer = document.getElementById('audioPlayer');
+            
+            if (isPlaying) {
+                audioPlayer.pause();
+                vinyl.classList.remove('playing');
+                isPlaying = false;
+            } else {
+                audioPlayer.play().catch(e => console.log('Audio play failed:', e));
+                vinyl.classList.add('playing');
+                isPlaying = true;
+            }
+        }
+
+        function celebrate() {
+            // Create confetti effect
+            const colors = ['#ff69b4', '#ff1493', '#ff6347', '#ffd700', '#ff4500'];
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.style.position = 'fixed';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.top = '-10px';
+                    confetti.style.width = '10px';
+                    confetti.style.height = '10px';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.borderRadius = '50%';
+                    confetti.style.zIndex = '10000';
+                    confetti.style.pointerEvents = 'none';
+                    document.body.appendChild(confetti);
+                    
+                    const animation = confetti.animate([
+                        { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+                        { transform: `translateY(${window.innerHeight}px) rotate(${Math.random() * 360}deg)`, opacity: 0 }
+                    ], {
+                        duration: 2000 + Math.random() * 1000,
+                        easing: 'ease-in'
+                    });
+                    
+                    animation.onfinish = () => confetti.remove();
+                }, i * 30);
+            }
+        }
+    </script>
+</body>
+</html>
